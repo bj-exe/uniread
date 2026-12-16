@@ -1,0 +1,8 @@
+@if (TempData["Success"] != null)
+{
+    <div class="alert ok">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert"><b>@TempData["Error"]</b></div>
+}

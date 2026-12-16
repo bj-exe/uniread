@@ -1,0 +1,52 @@
+@model UniRead.Models.AccountsViewModel
+@{
+    ViewBag.Title = "Accounts \u2014 UniRead Admin";
+}
+
+<section class="section" style="padding-top:28px;">
+    <div class="wrap">
+        <span class="eyebrow">Admin portal</span>
+        <h1 class="headline" style="font-size:clamp(1.6rem,3vw,2.1rem);">Accounts</h1>
+
+        <partial name="_Messages" />
+
+        <div class="inventory-card">
+            <div class="inventory-head">@Model.Students.Count accounts</div>
+            <table class="inventory-table">
+                <thead>
+                    <tr><th>Student</th><th>Email</th><th>Verified</th><th>Listings</th><th>Joined</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var student in Model.Students)
+                    {
+                        <tr>
+                            <td data-label="Student"><b>@student.FirstName @student.LastName</b></td>
+                            <td data-label="Email">@student.SchoolEmail</td>
+                            <td data-label="Verified">@(student.IsVerified ? "Yes" : "No")</td>
+                            <td data-label="Listings">@student.ListingCount</td>
+                            <td data-label="Joined">@student.CreatedAt.ToString("MMM d, yyyy")</td>
+                            <td data-label="Status"><span class="status-pill @(student.IsActive ? "active" : "sold")">@(student.IsActive ? "ACTIVE" : "SUSPENDED")</span></td>
+                            <td data-label="Actions" class="actions-cell">
+                                @using (Html.BeginForm("ToggleActive", "Admin", new { id = student.UserId }, FormMethod.Post, null, new { @class = "inline" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="link-button" style="margin-right:12px;font-size:0.82rem;">@(student.IsActive ? "Suspend" : "Reactivate")</button>
+                                }
+                                @using (Html.BeginForm("DeleteAccount", "Admin", new { id = student.UserId }, FormMethod.Post, null, new { @class = "inline", onsubmit = "return confirm('Delete this account? This also removes their listings and messages. This cannot be undone.');" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="link-button danger" style="font-size:0.82rem;">Delete</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (Model.Students.Count == 0)
+            {
+                <p style="color:var(--muted); padding:24px;">No student accounts yet.</p>
+            }
+        </div>
+    </div>
+</section>

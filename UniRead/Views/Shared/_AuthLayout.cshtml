@@ -1,0 +1,49 @@
+@{
+    string kicker = ViewBag.Kicker as string ?? "Welcome back";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="@Url.Content("~/css/site.css")" />
+</head>
+<body>
+    <div class="auth-layout">
+        <div class="auth-side">
+            <a class="auth-brand" href="@Url.Action("Index", "Home")">
+                <span class="brand-mark">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 5.5C4 4.67 4.67 4 5.5 4H14V18H5.5C4.67 18 4 18.67 4 19.5V5.5Z" stroke="#f4c430" stroke-width="1.6" stroke-linejoin="round" /><path d="M14 4H18.5C19.33 4 20 4.67 20 5.5V19.5C20 18.67 19.33 18 18.5 18H14V4Z" stroke="white" stroke-width="1.6" stroke-linejoin="round" /></svg>
+                </span>
+                UniRead
+            </a>
+            <span class="auth-badge">Campus marketplace</span>
+            <h1>Books cost less when students connect.</h1>
+            <p>Buy and sell textbooks directly with other students.</p>
+            <div class="verify-mini">
+                <span class="ic">&#10003;</span>
+                <div><b>Gmail sign-up</b><span>Register with your Gmail address</span></div>
+            </div>
+        </div>
+
+        <div class="auth-main">
+            <div class="auth-main-top">
+                <span class="kicker">@kicker</span>
+                <span class="secure-pill">UniRead secure</span>
+            </div>
+            <div class="@(ViewBag.CenterText == true ? "verify-center" : "form-wrap")">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+    <script src="@Url.Content("~/lib/jquery/dist/jquery.min.js")"></script>
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")"></script>
+    <script src="@Url.Content("~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js")"></script>
+    <script src="@Url.Content("~/js/site.js")"></script>
+</body>
+</html>

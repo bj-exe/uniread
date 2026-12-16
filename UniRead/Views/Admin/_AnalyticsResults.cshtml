@@ -1,0 +1,144 @@
+@model UniRead.Models.AnalyticsViewModel
+
+@* Everything that changes with the date range. Also returned on its own to the AJAX refresh. *@
+<div id="analytics-state" hidden
+     data-range="@Model.Filter.Range" data-from="@Model.Filter.FromText" data-to="@Model.Filter.ToText"
+     data-label="@Model.Filter.Label"></div>
+<script type="application/json" id="report-data">@Json.Serialize(new {
+    subjects = Model.AvailableSubjects,
+    listings = Model.Listings.Select(x => new { x.Title, x.Subject, x.Condition, x.Price, x.Band, x.Views,
+        listed = x.Listed.ToString("yyyy-MM-dd"), sold = x.Sold?.ToString("yyyy-MM-dd"), x.Days })
+})</script>
+
+<div class="stat-row four">
+    <div class="stat-card"><span class="stat-label">Avg. days to sell</span><span class="stat-value">@Model.AvgDaysText</span></div>
+    <div class="stat-card"><span class="stat-label">Books sold</span><span class="stat-value">@Model.Summary.SoldListings.ToString("N0")</span></div>
+    <div class="stat-card"><span class="stat-label">Active listings</span><span class="stat-value">@Model.Summary.ActiveListings.ToString("N0")</span></div>
+    <div class="stat-card"><span class="stat-label">Fastest-selling subject</span><span class="stat-value small">@Model.FastestSubjectText</span></div>
+</div>
+
+<div class="chart-card report-chart" data-group="subject" data-chart="inventory">
+    <div class="chart-head"><b>Listings by subject</b></div>
+    <p class="hint">Select a legend item to show or hide a series. Select a bar to see the books.</p>
+    @if (Model.Subjects.Count == 0)
+    {
+        <p>No listings match these filters.</p>
+    }
+    else
+    {
+        int largest = Model.Subjects.Max(x => Math.Max(x.ActiveCount, x.SoldCount));
+        <div class="chart-legend" aria-label="Visible series" role="group">
+            <button type="button" data-series="active" aria-pressed="true">Active</button>
+            <button type="button" data-series="sold" aria-pressed="true">Sold</button>
+        </div>
+        @foreach (var item in Model.Subjects)
+        {
+            <div class="subject-bars">
+                <b>@item.Subject</b>
+                @foreach (var series in new[] { "active", "sold" })
+                {
+                    int count = series == "active" ? item.ActiveCount : item.SoldCount;
+                    <button type="button" class="report-bar" data-key="@item.Subject" data-series="@series" title="@item.Subject · @count @series"
+                            aria-label="@item.Subject, @count @series listings" disabled="@(count == 0)">
+                        <span class="bar-line"><span style="width:@(count * 100 / largest)%"></span></span>
+                        <strong>@count</strong>
+                    </button>
+                }
+            </div>
+        }
+    }
+</div>
+<div class="section-sub">
+    <h2>How quickly listings sell</h2>
+    <p class="hint" style="margin-top:0;">Switch between average selling time and books sold. Select a bar for sale dates and prices.</p>
+</div>
+<div class="analytics-grid three">
+    @foreach (var (key, heading, chart) in new[] {
+        ("subject", "By subject", Model.SubjectChart), ("band", "By price range (₱)", Model.PriceChart),
+        ("condition", "By condition", Model.ConditionChart) })
+    {
+        <div class="chart-card report-chart" data-group="@key" data-chart="sales">
+            <div class="chart-head"><b>@heading</b></div>
+            @if (chart.Items.Count == 0)
+            {
+                <p class="hint">@chart.EmptyMessage</p>
+            }
+            else
+            {
+                int maxSold = chart.Items.Max(x => x.SoldCount);
+                <div class="chart-legend" role="group" aria-label="@heading metric">
+                    <button type="button" data-series="days" aria-pressed="true">Avg. days</button>
+                    <button type="button" data-series="sold" aria-pressed="false">Sold</button>
+                </div>
+                @foreach (var item in chart.Items)
+                {
+                    <button type="button" class="report-bar sale-bar" data-key="@item.Label" data-series="days"
+                            data-days="@item.Value.ToString("0.0")" data-sold="@item.SoldCount"
+                            data-days-width="@item.BarSize" data-sold-width="@(item.SoldCount * 100 / maxSold)%"
+                            title="@item.Tooltip">
+                        <span>@item.Label</span><strong>@item.Value.ToString("0.0")</strong>
+                        <span class="bar-line"><span style="width:@item.BarSize"></span></span>
+                    </button>
+                }
+            }
+        </div>
+    }
+</div>
+
+<div class="section-sub">
+    <h2>What's in demand</h2>
+    <p class="hint" style="margin-top:0;">Ranked by books sold in the period. Most demanded subject: <b>@Model.TopSubjectText</b>.</p>
+</div>
+<div class="analytics-grid" style="margin-top:0;">
+    <div class="chart-card">
+        <div class="chart-head"><b>High-demand subjects</b></div>
+        @if (Model.Subjects.Count == 0)
+        {
+            <p class="hint">No listings match these filters.</p>
+        }
+        else
+        {
+            <table class="demand-table">
+                <thead><tr><th>#</th><th>Subject</th><th>Sold</th><th>Active</th><th>Views</th><th>Avg. days</th></tr></thead>
+                <tbody>
+                    @for (int i = 0; i < Model.Subjects.Count; i++)
+                    {
+                        var subject = Model.Subjects[i];
+                        <tr>
+                            <td data-label="#" class="rank">@(i + 1)</td>
+                            <td data-label="Subject">
+                                <b>@subject.Subject</b>
+
+                            </td>
+                            <td data-label="Sold">@subject.SoldCount</td>
+                            <td data-label="Active">@subject.ActiveCount</td>
+                            <td data-label="Views">@subject.TotalViews</td>
+                            <td data-label="Avg. days">@subject.AvgDaysText</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <div class="chart-card">
+        <div class="chart-head"><b>High-demand textbooks</b></div>
+        @for (int i = 0; i < Model.Textbooks.Count; i++)
+        {
+            var book = Model.Textbooks[i];
+            <div class="quick-row">
+                <span class="quick-rank">@(i + 1)</span>
+                <span class="cover-thumb" style="@BookCover.Style(book.PhotoPath, book.Subject)"></span>
+                <div class="quick-info">
+                    <b>@book.Title</b>
+                    <span>@book.Subject &middot; avg. &#8369;@book.AvgPrice.ToString("N0") &middot; @book.AvgDays.ToString("0.0") days to sell</span>
+                </div>
+                <span class="pill">@book.SoldCount SOLD</span>
+            </div>
+        }
+        @if (Model.Textbooks.Count == 0)
+        {
+            <p class="hint">@Model.Filter.EmptySalesMessage</p>
+        }
+    </div>
+</div>

@@ -1,0 +1,78 @@
+@model UniRead.Models.InboxViewModel
+@{
+    ViewBag.Title = "Inbox \u2014 UniRead";
+}
+
+<section class="section" style="padding-top:28px;">
+    <div class="wrap">
+        <h1 class="headline" style="font-size:clamp(1.6rem,3vw,2rem); margin-bottom:20px;">Inbox</h1>
+
+        <div class="inbox-layout">
+            <aside class="conversations-panel">
+                @foreach (var conversation in Model.Conversations)
+                {
+                    bool active = conversation.ListingId == Model.SelectedListingId && conversation.OtherUserId == Model.SelectedOtherUserId;
+                    string initials = string.IsNullOrEmpty(conversation.OtherUserName) ? "?" : conversation.OtherUserName.Substring(0, 1).ToUpperInvariant();
+                    <a class="conversation-row@(active ? " active" : "")" href="@Url.Action("Index", "Inbox", new { listingId = conversation.ListingId, withUserId = conversation.OtherUserId })">
+                        <span class="avatar-circle small">@initials</span>
+                        <span class="conv-text">
+                            <b>@conversation.OtherUserName</b>
+                            <span class="conv-sub">@conversation.ListingTitle</span>
+                            <span class="conv-preview">@conversation.LastMessage</span>
+                        </span>
+                        @if (conversation.UnreadCount > 0)
+                        {
+                            <span class="badge-count">@conversation.UnreadCount</span>
+                        }
+                    </a>
+                }
+
+                @if (Model.Conversations.Count == 0)
+                {
+                    <p style="color:var(--muted); padding:20px;">No conversations yet &mdash; message a seller from any listing to start one.</p>
+                }
+            </aside>
+
+            <div class="thread-panel">
+                @if (Model.HasThread)
+                {
+                    <div class="thread-head">
+                        <span><b>@Model.ThreadWith</b> &middot; @Model.ThreadListingTitle</span>
+                        <a href="@Url.Action("Details", "Listing", new { id = Model.SelectedListingId })" class="link-arrow">View listing</a>
+                    </div>
+
+                    <div class="thread-body">
+                        @foreach (var message in Model.Messages)
+                        {
+                            <div class="msg-bubble @(message.IsMine ? "mine" : "theirs")">@message.Body</div>
+                        }
+                    </div>
+
+                    @using (Html.BeginForm("Send", "Inbox", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="listingId" value="@Model.SelectedListingId" />
+                        <input type="hidden" name="withUserId" value="@Model.SelectedOtherUserId" />
+
+                        <div class="compose-row">
+                            <input type="text" name="body" placeholder="Write a message..." maxlength="1000" />
+                            <button type="submit" class="btn btn-navy">Send</button>
+                        </div>
+
+                        <div class="quick-label">Quick chat</div>
+                        <div class="quick-phrases">
+                            @foreach (string phrase in InboxViewModel.QuickPhrases)
+                            {
+                                <button type="submit" name="quick" value="@phrase" class="phrase-chip">@phrase</button>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p style="color:var(--muted); padding:40px; text-align:center;">Select a conversation to view messages.</p>
+                }
+            </div>
+        </div>
+    </div>
+</section>

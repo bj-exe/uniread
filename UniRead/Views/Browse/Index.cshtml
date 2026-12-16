@@ -1,0 +1,136 @@
+@model UniRead.Models.BrowseViewModel
+@{
+    ViewBag.Title = "Browse \u2014 UniRead";
+    string sort = Model.Filter.SortOrder;
+    string PageUrl(int number) => Url.Action("Index", "Browse") + Model.Filter.ToQueryString(number) + "#results";
+}
+
+<section class="section" style="padding-top:36px;">
+    <div class="wrap">
+        <span class="eyebrow">Student marketplace</span>
+        <h1 class="headline" style="font-size:clamp(1.7rem,3vw,2.3rem);">Find your next textbook</h1>
+        <p class="lede" style="margin-bottom:24px;">Browse listings from other students.</p>
+
+        @using (Html.BeginForm("Index", "Browse", FormMethod.Get))
+        {
+            foreach (string subject in Model.Filter.Subject)
+            {
+                <input type="hidden" name="subject" value="@subject" />
+            }
+            foreach (string condition in Model.Filter.Condition)
+            {
+                <input type="hidden" name="condition" value="@condition" />
+            }
+
+            <div class="search-bar" style="max-width:100%; margin-bottom:28px;">
+                <span class="search-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.7955 15.8111L21 21M18 10.5C18 14.6421 14.6421 18 10.5 18C6.35786 18 3 14.6421 3 10.5C3 6.35786 6.35786 3 10.5 3C14.6421 3 18 6.35786 18 10.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <input type="text" name="q" value="@Model.Filter.Q" placeholder="Search by title, author, ISBN, or course..." />
+                <button type="submit" class="search-submit">Search</button>
+            </div>
+
+            <div class="browse-layout">
+                <aside class="filters-panel">
+                    <div class="filters-head">
+                        <span class="filter-heading">Filters</span>
+                        <button class="mobile-toggle filter-toggle" type="button" aria-controls="filter-options" aria-expanded="false">
+                            Filters (@(Model.Filter.Subject.Count + Model.Filter.Condition.Count + (Model.Filter.MinPriceValue.HasValue || Model.Filter.MaxPriceValue.HasValue ? 1 : 0)))
+                        </button>
+                        <a href="@Url.Action("Index", "Browse")">Clear all</a>
+                    </div>
+                    <div id="filter-options">
+                    <div class="filter-group">
+                        <div class="filter-label">Subject</div>
+                        <div class="chip-list">
+                            @foreach (var chip in Model.SubjectChips)
+                            {
+                                <a href="@(Url.Action("Index", "Browse") + chip.QueryString)" class="chip@(chip.Selected ? " selected" : "")">@chip.Label (@chip.Count)</a>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-label">Price range (&#8369;)</div>
+                        <div class="price-inputs">
+                            <input type="text" name="minPrice" value="@Model.Filter.MinPrice" class="price-box" placeholder="0" />
+                            <span>&ndash;</span>
+                            <input type="text" name="maxPrice" value="@Model.Filter.MaxPrice" class="price-box" placeholder="5000+" />
+                            <button type="submit" class="btn btn-outline">Go</button>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-label">Condition</div>
+                        <div class="chip-list horizontal">
+                            @foreach (var chip in Model.ConditionChips)
+                            {
+                                <a href="@(Url.Action("Index", "Browse") + chip.QueryString)" class="chip@(chip.Selected ? " selected" : "")">@chip.Label</a>
+                            }
+                        </div>
+                    </div>
+                    </div>
+                </aside>
+
+                <div class="results-panel" id="results" tabindex="-1">
+                    <div class="results-head">
+                        <span class="results-count">@Model.Results.Count books found</span>
+                        <select name="sort" aria-label="Sort books" class="sort-select" onchange="this.form.submit()">
+                            <option value="newest" selected="@(sort == "newest")">Newest first</option>
+                            <option value="price_asc" selected="@(sort == "price_asc")">Price: low to high</option>
+                            <option value="price_desc" selected="@(sort == "price_desc")">Price: high to low</option>
+                        </select>
+                    </div>
+
+                    <div class="book-grid">
+                        @foreach (var listing in Model.VisibleResults)
+                        {
+                            <a class="book-card" href="@Url.Action("Details", "Listing", new { id = listing.ListingId })">
+                                <div class="book-cover" style="@BookCover.Style(listing.PhotoPath, listing.Subject)">
+                                    <span class="subject">@listing.Subject</span>
+                                    <span class="title">@listing.Title</span>
+                                </div>
+                                <div class="book-info">
+                                    <div class="name">@listing.Title</div>
+                                    <div class="author">@listing.Author</div>
+                                    <div class="row">
+                                        <span class="price">&#8369;@listing.Price.ToString("N0")</span>
+                                        <span class="pill">@listing.Condition</span>
+                                    </div>
+                                </div>
+                            </a>
+                        }
+                    </div>
+
+                    @if (Model.PageCount > 1)
+                    {
+                        int start = Math.Clamp(Model.CurrentPage - 2, 1, Math.Max(1, Model.PageCount - 4));
+                        <nav class="pager" aria-label="Book results">
+                            @if (Model.CurrentPage > 1)
+                            {
+                                <a href="@PageUrl(Model.CurrentPage - 1)" rel="prev" aria-label="Previous page">&larr;</a>
+                            }
+                            @for (int number = start; number <= Math.Min(start + 4, Model.PageCount); number++)
+                            {
+                                if (number == Model.CurrentPage)
+                                {
+                                    <span aria-current="page">@number</span>
+                                }
+                                else
+                                {
+                                    <a href="@PageUrl(number)" aria-label="Page @number">@number</a>
+                                }
+                            }
+                            @if (Model.CurrentPage < Model.PageCount)
+                            {
+                                <a href="@PageUrl(Model.CurrentPage + 1)" rel="next" aria-label="Next page">&rarr;</a>
+                            }
+                        </nav>
+                    }
+                    @if (Model.Results.Count == 0)
+                    {
+                        <p style="color:var(--muted); padding:24px 0;">No listings match those filters yet. Try widening your search.</p>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>

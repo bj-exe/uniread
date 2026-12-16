@@ -1,0 +1,109 @@
+@model UniRead.Models.SellDashboardViewModel
+@{
+    ViewBag.Title = "Sell a Book \u2014 UniRead";
+}
+
+<section class="section" style="padding-top:28px;">
+    <div class="wrap">
+        <div class="section-top-row" style="margin-bottom:24px;">
+            <div>
+                <span class="eyebrow">Seller workspace</span>
+                <h1 class="headline" style="font-size:clamp(1.6rem,3vw,2rem);">Sell a book</h1>
+                <p class="lede" style="margin-bottom:0;">List a book, manage your listings, and see how similar books have sold.</p>
+            </div>
+            <a href="@Url.Action("Create", "Sell")" class="btn btn-yellow">+ Add new listing</a>
+        </div>
+
+        <div class="stat-row">
+            <div class="stat-card"><span class="stat-label">Active listings</span><span class="stat-value">@Model.ActiveCount</span></div>
+            <div class="stat-card"><span class="stat-label">Unread messages</span><span class="stat-value">@Model.UnreadCount</span></div>
+            <div class="stat-card"><span class="stat-label">Total listing views</span><span class="stat-value">@Model.TotalViews</span></div>
+        </div>
+
+        <div class="inventory-card">
+            <div class="inventory-head">Your inventory</div>
+            <table class="inventory-table">
+                <thead>
+                    <tr><th>Listing</th><th>Price</th><th>Views</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var listing in Model.Listings)
+                    {
+                        <tr>
+                            <td data-label="Listing">
+                                <span class="mini-cover" style="@BookCover.Style(listing.PhotoPath, listing.Subject)"></span>
+                                <div class="mini-info">
+                                    <b>@listing.Title</b>
+                                    <span>@listing.Subject &middot; @listing.CreatedAt.ToString("MMM d, yyyy")</span>
+                                </div>
+                            </td>
+                            <td data-label="Price">&#8369;@listing.Price.ToString("N0")</td>
+                            <td data-label="Views">@listing.ViewCount views</td>
+                            <td data-label="Status"><span class="status-pill @(listing.IsSold ? "sold" : "active")">@listing.Status.ToUpper()</span></td>
+                            <td data-label="Actions" class="actions-cell">
+                                @if (!listing.IsSold)
+                                {
+                                    <a href="@Url.Action("Edit", "Sell", new { id = listing.ListingId })">Edit</a>
+                                    using (Html.BeginForm("MarkSold", "Sell", new { id = listing.ListingId }, FormMethod.Post, null, new { @class = "inline" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="link-button" style="margin-right:12px;font-size:0.82rem;">Mark sold</button>
+                                    }
+                                }
+                                @using (Html.BeginForm("Delete", "Sell", new { id = listing.ListingId }, FormMethod.Post, null, new { @class = "inline", onsubmit = "return confirm('Delete this listing? This cannot be undone.');" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="link-button danger" style="font-size:0.82rem;">Delete</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (Model.Listings.Count == 0)
+            {
+                <p style="color:var(--muted); padding:24px;">You haven't listed any books yet.</p>
+            }
+        </div>
+
+        <div class="section-sub">
+            <h2>Pricing trends</h2>
+            <p class="hint" style="margin-top:0;">See how quickly books sell at different prices, and how your listings compare with similar books that have already sold (same subject and condition).</p>
+        </div>
+
+        <div class="analytics-grid">
+            <div class="chart-card">
+                <div class="chart-head"><div><b>Average days to sell, by price range</b><div class="hint">&#8369; &middot; all subjects &middot; lower is faster</div></div></div>
+                <partial name="_BarChart" model="Model.PriceBands" />
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-head"><b>Your active listings vs. similar sold books</b></div>
+                @foreach (var insight in Model.Insights)
+                {
+                    <div class="insight-row">
+                        <div class="insight-title">
+                            <b>@insight.Title</b>
+                            <span>@insight.Subject &middot; @insight.Condition &middot; your price &#8369;@insight.Price.ToString("N0")</span>
+                        </div>
+                        <div class="insight-body">
+                            @if (insight.HasTrend)
+                            {
+                                <span class="trend-tag @insight.VerdictClass">@insight.Verdict</span> @insight.Summary
+                            }
+                            else
+                            {
+                                <span class="hint">No similar books have sold yet, so there is no trend to compare against.</span>
+                            }
+                        </div>
+                    </div>
+                }
+                @if (Model.Insights.Count == 0)
+                {
+                    <p class="hint">Post a listing to see how it compares with similar sold books.</p>
+                }
+            </div>
+        </div>
+    </div>
+</section>

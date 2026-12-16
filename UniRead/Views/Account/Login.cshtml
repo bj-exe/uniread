@@ -1,0 +1,49 @@
+@model UniRead.Models.LoginViewModel
+@{
+    ViewBag.Title = "Log in to UniRead";
+    ViewBag.Kicker = "Welcome back";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+<h2 class="form-title">Log in to UniRead</h2>
+<p class="form-sub">Continue buying and selling on your campus.</p>
+
+@if (Model.ErrorTitle != null)
+{
+    <div class="alert"><b>@Model.ErrorTitle</b>@Model.ErrorDetail</div>
+}
+
+@using (Html.BeginForm("Login", "Account", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ReturnUrl)
+
+    <div class="field">
+        <label for="SchoolEmail">Email</label>
+        @Html.TextBoxFor(m => m.SchoolEmail, new { type = "email" })
+        @Html.ValidationMessageFor(m => m.SchoolEmail)
+    </div>
+
+    <div class="field">
+        <label for="Password">Password</label>
+        <div class="password-field">
+            @Html.PasswordFor(m => m.Password)
+            <partial name="_PasswordToggle" model='"Password"' />
+        </div>
+        @Html.ValidationMessageFor(m => m.Password)
+    </div>
+
+    <div class="row-between">
+        <span class="check-row">
+            @Html.CheckBoxFor(m => m.RememberMe) <label for="RememberMe" style="margin:0;font-weight:400;">Remember me</label>
+        </span>
+        <a href="#" class="link">Forgot password?</a>
+    </div>
+
+    <button type="submit" class="btn btn-navy btn-block">Log in</button>
+}
+
+<div class="switch-line">
+    New to UniRead?
+    <a href="@Url.Action("Register", "Account")" class="link">Register an account</a>
+</div>

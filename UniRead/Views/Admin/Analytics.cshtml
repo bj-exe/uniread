@@ -1,0 +1,81 @@
+@model UniRead.Models.AnalyticsViewModel
+@{
+    ViewBag.Title = "Sales & Demand Analytics \u2014 UniRead Admin";
+    string range = Model.Filter.Range;
+}
+
+<section class="section" style="padding-top:28px;">
+    <div class="wrap">
+        <span class="eyebrow">Admin portal</span>
+        <h1 class="headline" style="font-size:clamp(1.6rem,3vw,2.1rem);">Sales &amp; Demand Analytics</h1>
+        <p class="lede" style="max-width:70ch;">How quickly listings sell by subject, price, and condition and which textbooks and subjects are in the highest demand across the platform.</p>
+
+        <form id="analytics-filter" method="get" action="@Url.Action("Analytics", "Admin")" class="range-bar">
+            <input type="hidden" name="range" value="@range" />
+            <div class="controls">
+                <div>
+                    <div class="hint" style="margin:0 0 6px;">Date range</div>
+                    <div class="range-presets" role="group" aria-label="Date range presets">
+                        <button type="button" class="@(range == "7d" ? "active" : "")" data-range="7d">Last 7 days</button>
+                        <button type="button" class="@(range == "30d" ? "active" : "")" data-range="30d">Last 30 days</button>
+                        <button type="button" class="@(range == "90d" ? "active" : "")" data-range="90d">Last 90 days</button>
+                        <button type="button" class="@(range == "all" ? "active" : "")" data-range="all">All time</button>
+                    </div>
+                </div>
+                <div>
+                    <label for="rangeFrom" class="hint" style="display:block; margin:0 0 6px;">From</label>
+                    <input type="date" id="rangeFrom" name="from" value="@Model.Filter.FromText" />
+                </div>
+                <div>
+                    <label for="rangeTo" class="hint" style="display:block; margin:0 0 6px;">To</label>
+                    <input type="date" id="rangeTo" name="to" value="@Model.Filter.ToText" />
+                </div>
+            </div>
+            <div class="report-filters">
+                <label>Subject
+                    <select name="subject">
+                        <option value="">All subjects</option>
+                        @foreach (var subject in Model.AvailableSubjects)
+                        {
+                            <option selected="@(subject == Model.Filter.Subject)">@subject</option>
+                        }
+                    </select>
+                </label>
+                <label>Minimum (₱)
+                    <input name="minPrice" type="number" min="0" max="99999999.99" step="0.01" inputmode="decimal" placeholder="0" value="@Model.Filter.MinPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                </label>
+                <label>Maximum (₱)
+                    <input name="maxPrice" type="number" min="0" max="99999999.99" step="0.01" inputmode="decimal" placeholder="Any" value="@Model.Filter.MaxPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                </label>
+                <button type="submit" class="btn btn-navy">Apply</button>
+                <a href="@Url.Action("Analytics", "Admin")" class="btn btn-outline">Reset</a>
+            </div>
+            <div class="hint" style="margin-top:12px;">
+                Showing <b id="rangeLabel">@Model.Filter.Label</b>.
+                Sales figures count the day a book sold; active listings count the day it was listed.
+            </div>
+        </form>
+
+        <div class="report-toolbar">
+            <label><input type="checkbox" id="auto-refresh" checked /> Auto-refresh every 15s</label>
+            <span class="hint" id="refresh-status" role="status"></span>
+            <button type="button" class="btn btn-outline" id="refresh-now">Refresh</button>
+            <button form="analytics-filter" name="format" value="pdf" class="btn btn-outline">Download PDF</button>
+            <button form="analytics-filter" name="format" value="xlsx" class="btn btn-navy">Download Excel</button>
+        </div>
+
+        <div id="analytics-results" aria-busy="false">
+            <partial name="_AnalyticsResults" model="Model" />
+        </div>
+    </div>
+</section>
+
+<dialog id="report-detail" aria-labelledby="detail-heading">
+    <form method="dialog"><button class="btn btn-outline">Close</button></form>
+    <h2 id="detail-heading"></h2>
+    <p id="detail-summary"></p>
+    <ul></ul>
+</dialog>
+@section scripts {
+    <script src="~/js/analytics-filter.js"></script>
+}

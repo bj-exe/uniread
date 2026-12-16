@@ -1,0 +1,99 @@
+@model UniRead.Models.ListingForm
+@{
+    string heading = Model.IsEditing ? "Edit listing" : "Add a new listing";
+    ViewBag.Title = (Model.IsEditing ? "Edit listing" : "Add a listing") + " \u2014 UniRead";
+}
+
+<section class="section" style="padding-top:28px;">
+    <div class="wrap" style="max-width:900px;">
+        <span class="eyebrow">Seller workspace</span>
+        <h1 class="headline" style="font-size:clamp(1.6rem,3vw,2rem);">@heading</h1>
+        <p class="lede">Share a few details to connect your book with the right buyer.</p>
+
+        @using (Html.BeginForm(Model.IsEditing ? "Edit" : "Create", "Sell", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.ListingId)
+
+            <div class="form-grid-2col">
+                <div class="form-card">
+                    <div class="field">
+                        <label for="Title">Book title</label>
+                        @Html.TextBoxFor(m => m.Title, new { placeholder = "e.g. Campbell Biology" })
+                        @Html.ValidationMessageFor(m => m.Title)
+                    </div>
+                    <div class="field">
+                        <label for="Author">Author</label>
+                        @Html.TextBoxFor(m => m.Author, new { placeholder = "e.g. Lisa A. Urry" })
+                    </div>
+                    <div class="two-col">
+                        <div class="field">
+                            <label for="Subject">Subject</label>
+                            @Html.DropDownListFor(m => m.Subject, ListingForm.SubjectChoices, new { onchange = "toggleOtherSubject()" })
+                            @Html.ValidationMessageFor(m => m.Subject)
+                            <div id="divOtherSubject" class="other-subject" style="display:none;">
+                                @Html.TextBoxFor(m => m.OtherSubject, new { maxlength = 50, placeholder = "Type the subject / category" })
+                                @Html.ValidationMessageFor(m => m.OtherSubject)
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="Price">Price (&#8369;)</label>
+                            @Html.TextBoxFor(m => m.Price, new { placeholder = "0" })
+                            @Html.ValidationMessageFor(m => m.Price)
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="Isbn">ISBN (optional)</label>
+                        @Html.TextBoxFor(m => m.Isbn, new { placeholder = "978-..." })
+                    </div>
+                    <div class="field">
+                        <label>Condition</label>
+                        <div class="condition-list">
+                            @foreach (string condition in ListingForm.Conditions)
+                            {
+                                string id = "condition_" + condition.Replace(" ", "");
+                                <label for="@id">
+                                    @Html.RadioButtonFor(m => m.Condition, condition, new { id = id })
+                                    @condition
+                                </label>
+                            }
+                        </div>
+                        @Html.ValidationMessageFor(m => m.Condition)
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                        <label for="Description">Notes for buyers (optional)</label>
+                        @Html.TextAreaFor(m => m.Description, 3, 40, new { placeholder = "Highlighting, missing access codes, etc." })
+                    </div>
+                </div>
+
+                <div class="form-card">
+                    <div class="field" style="margin-bottom:0;">
+                        <label for="Photo">Book photo</label>
+                        <input type="file" id="Photo" name="Photo" accept=".jpg,.jpeg,.png" />
+                        <div class="hint">JPG or PNG, 5MB maximum. Listings with photos sell faster.</div>
+                        @Html.ValidationMessageFor(m => m.Photo)
+                        @if (!string.IsNullOrEmpty(Model.ExistingPhotoPath))
+                        {
+                            <img src="@Url.Content(Model.ExistingPhotoPath)" class="existing-photo" alt="Current photo" />
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="@Url.Action("Index", "Sell")" class="link">Cancel</a>
+                <button type="submit" class="btn btn-navy">Save listing</button>
+            </div>
+        }
+    </div>
+</section>
+
+@section scripts {
+    <script>
+        function toggleOtherSubject() {
+            var subject = document.getElementById('Subject');
+            document.getElementById('divOtherSubject').style.display = subject.value === 'Other' ? 'block' : 'none';
+        }
+        toggleOtherSubject();
+    </script>
+}

@@ -1,0 +1,107 @@
+@{
+    bool signedIn = User.Identity.IsAuthenticated;
+    bool isAdmin = User.IsAdmin();
+    int unread = ViewBag.UnreadCount == null ? 0 : (int)ViewBag.UnreadCount;
+    string firstName = User.FirstName();
+    string initial = string.IsNullOrEmpty(firstName) ? "?" : firstName.Substring(0, 1).ToUpperInvariant();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="@Url.Content("~/css/site.css")" />
+</head>
+<body>
+    <header class="site-nav">
+        <div class="wrap nav-row">
+            <a class="brand" href="@(isAdmin ? Url.Action("Analytics", "Admin") : Url.Action("Index", "Home"))">
+                <span class="brand-mark">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 5.5C4 4.67 4.67 4 5.5 4H14V18H5.5C4.67 18 4 18.67 4 19.5V5.5Z" stroke="#f4c430" stroke-width="1.6" stroke-linejoin="round" /><path d="M14 4H18.5C19.33 4 20 4.67 20 5.5V19.5C20 18.67 19.33 18 18.5 18H14V4Z" stroke="white" stroke-width="1.6" stroke-linejoin="round" /></svg>
+                </span>
+                UniRead
+            </a>
+            <button class="mobile-toggle menu-toggle" type="button" aria-controls="site-links" aria-expanded="false">
+                Menu <span class="menu-icon" aria-hidden="true"></span>
+            </button>
+            <div id="site-links">
+            <nav class="nav-links" aria-label="Main">
+                @if (isAdmin)
+                {
+                    <a href="@Url.Action("Analytics", "Admin")">Analytics</a>
+                    <a href="@Url.Action("Accounts", "Admin")">Accounts</a>
+                }
+                else
+                {
+                    <a href="@Url.Action("Index", "Browse")">Browse</a>
+                    <a href="@Url.Action("Index", "Sell")">Sell a Book</a>
+                    <a href="@(Url.Action("Index", "Home") + "#how")">How It Works</a>
+                }
+            </nav>
+            <div class="nav-actions">
+                @if (signedIn)
+                {
+                    if (!isAdmin)
+                    {
+                        <a href="@Url.Action("Index", "Inbox")" class="inbox-link">Inbox @if (unread > 0) { <span class="badge-count">@unread</span> }</a>
+                    }
+                    <span class="user-menu">
+                        <a href="@Url.Action("Manage", "Account")" class="avatar-pill">
+                            <span class="avatar-circle">@initial</span>
+                            <span class="nav-name">@firstName</span>
+                        </a>
+                        @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { @class = "inline" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline btn-small">Log out</button>
+                        }
+                    </span>
+                }
+                else
+                {
+                    <a href="@Url.Action("Login", "Account")">Login / Sign Up</a>
+                    <a href="@Url.Action("Register", "Account")" class="btn btn-yellow">Get Started</a>
+                }
+            </div>
+            </div>
+        </div>
+    </header>
+
+    @RenderBody()
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="foot-row">
+                <div class="brand">
+                    <span class="brand-mark">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 5.5C4 4.67 4.67 4 5.5 4H14V18H5.5C4.67 18 4 18.67 4 19.5V5.5Z" stroke="#f4c430" stroke-width="1.6" stroke-linejoin="round" /><path d="M14 4H18.5C19.33 4 20 4.67 20 5.5V19.5C20 18.67 19.33 18 18.5 18H14V4Z" stroke="white" stroke-width="1.6" stroke-linejoin="round" /></svg>
+                    </span>
+                    UniRead
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="@Url.Content("~/lib/jquery/dist/jquery.min.js")"></script>
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")"></script>
+    <script src="@Url.Content("~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js")"></script>
+    <script src="@Url.Content("~/js/site.js")"></script>
+    <script>
+        (function () {
+            var current = location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
+            var links = document.querySelectorAll('.nav-links a, .nav-actions a');
+            for (var i = 0; i < links.length; i++) {
+                var href = (links[i].getAttribute('href') || '');
+                if (!href || href.indexOf('#') !== -1) continue;
+                var path = href.split('?')[0].replace(/\/+$/, '').toLowerCase() || '/';
+                if (path === current) links[i].classList.add('active');
+            }
+        })();
+    </script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

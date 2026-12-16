@@ -1,0 +1,75 @@
+@model UniRead.Models.RegisterViewModel
+@{
+    ViewBag.Title = "Join your campus \u2014 UniRead";
+    ViewBag.Kicker = "Create your account";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+<h2 class="form-title">Join your campus</h2>
+<p class="form-sub">Create an account with your Gmail address.</p>
+
+@if (Model.ErrorTitle != null)
+{
+    <div class="alert"><b>@Model.ErrorTitle</b>@Model.ErrorDetail</div>
+}
+
+@using (Html.BeginForm("Register", "Account", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="name-row">
+        <div class="field">
+            <label for="FirstName">First name</label>
+            @Html.TextBoxFor(m => m.FirstName)
+            @Html.ValidationMessageFor(m => m.FirstName)
+        </div>
+        <div class="field">
+            <label for="LastName">Last name</label>
+            @Html.TextBoxFor(m => m.LastName)
+            @Html.ValidationMessageFor(m => m.LastName)
+        </div>
+        <div class="field">
+            <label for="MiddleInitial">M.I.</label>
+            @Html.TextBoxFor(m => m.MiddleInitial, new { maxlength = 1 })
+        </div>
+    </div>
+
+    <div class="field">
+        <label for="SchoolEmail">Email</label>
+        @Html.TextBoxFor(m => m.SchoolEmail, new { type = "email", placeholder = "you@gmail.com" })
+        <div class="hint">We'll send a verification link to this address.</div>
+        @Html.ValidationMessageFor(m => m.SchoolEmail)
+    </div>
+
+    <div class="two-col">
+        <div class="field">
+            <label for="Password">Password</label>
+            <div class="password-field">
+                @Html.PasswordFor(m => m.Password, new { placeholder = "At least 8 characters" })
+                <partial name="_PasswordToggle" model='"Password"' />
+            </div>
+            @Html.ValidationMessageFor(m => m.Password)
+        </div>
+        <div class="field">
+            <label for="ConfirmPassword">Confirm password</label>
+            <div class="password-field">
+                @Html.PasswordFor(m => m.ConfirmPassword, new { placeholder = "Repeat password" })
+                <partial name="_PasswordToggle" model='"ConfirmPassword"' />
+            </div>
+            @Html.ValidationMessageFor(m => m.ConfirmPassword)
+        </div>
+    </div>
+
+    <div class="row-between" style="margin-bottom:18px;">
+        <span class="check-row">
+            @Html.CheckBoxFor(m => m.AgreeToTerms) <label for="AgreeToTerms" style="margin:0;font-weight:400;">I agree to the Terms of Use and campus marketplace guidelines.</label>
+        </span>
+    </div>
+
+    <button type="submit" class="btn btn-navy btn-block">Create account</button>
+}
+
+<div class="switch-line">
+    Already registered?
+    <a href="@Url.Action("Login", "Account")" class="link">Log in</a>
+</div>

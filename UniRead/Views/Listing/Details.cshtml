@@ -1,0 +1,61 @@
+@model UniRead.Models.ListingDetailsViewModel
+@{
+    Listing listing = Model.Listing;
+    ViewBag.Title = (listing == null ? "Listing" : listing.Title) + " \u2014 UniRead";
+}
+
+<section class="section" style="padding-top:28px;">
+    <div class="wrap">
+        <a href="@Url.Action("Index", "Browse")" class="link-arrow">&larr; Back to results</a>
+
+        @if (listing == null)
+        {
+            <p style="color:var(--muted); padding:40px 0;">This listing isn't available anymore.</p>
+        }
+        else
+        {
+            <div class="listing-detail" style="margin-top:20px;">
+                <div class="listing-cover" style="@BookCover.Style(listing.PhotoPath, listing.Subject)">
+                    <span class="listing-status">@(listing.IsSold ? "SOLD" : "AVAILABLE")</span>
+                    <span class="listing-cover-title">@listing.Title</span>
+                </div>
+
+                <div class="listing-info">
+                    <h1>@listing.Title</h1>
+                    <p class="listing-meta">@listing.Author</p>
+                    <div class="listing-price">&#8369;@listing.Price.ToString("N0")</div>
+
+                    <div class="detail-grid">
+                        <div><span class="dg-label">Subject</span><span class="dg-value">@listing.Subject</span></div>
+                        <div><span class="dg-label">Condition</span><span class="dg-value pill">@listing.Condition</span></div>
+                        <div><span class="dg-label">ISBN</span><span class="dg-value">@(string.IsNullOrEmpty(listing.Isbn) ? "\u2014" : listing.Isbn)</span></div>
+                        <div><span class="dg-label">Listed</span><span class="dg-value">@listing.ListedAgo</span></div>
+                    </div>
+
+                    <div class="seller-row">
+                        <span class="avatar-circle small">@listing.SellerInitials</span>
+                        <div>
+                            <b>@listing.SellerName</b>
+                            <span class="verified-tag">UniRead member</span>
+                        </div>
+                    </div>
+
+                    @if (listing.IsSold)
+                    {
+                        <button type="button" class="btn btn-yellow btn-block" disabled="disabled">This book has sold</button>
+                    }
+                    else if (!Model.IsOwnListing)
+                    {
+                        <a class="btn btn-yellow btn-block" href="@Url.Action("Index", "Inbox", new { listingId = listing.ListingId, withUserId = listing.SellerId })">Message seller</a>
+                    }
+                    <p class="hint" style="margin-top:10px;">Meet in a public place on campus. Never send payment before seeing the book.</p>
+
+                    <div class="about-box">
+                        <div class="dg-label">About this book</div>
+                        <p>@(string.IsNullOrWhiteSpace(listing.Description) ? "No additional notes from the seller." : listing.Description)</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>

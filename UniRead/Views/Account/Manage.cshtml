@@ -1,0 +1,97 @@
+@model UniRead.Models.ManageViewModel
+@{
+    ViewBag.Title = "My Account \u2014 UniRead";
+}
+
+<section class="section" style="padding-top:28px;">
+    <div class="wrap" style="max-width:640px;">
+        <span class="eyebrow">Account settings</span>
+        <h1 class="headline" style="font-size:clamp(1.6rem,3vw,2rem);">My profile</h1>
+        <p class="lede">Manage your personal information and sign-in details.</p>
+
+        <partial name="_Messages" />
+
+        <div class="form-card">
+            <div class="profile-upload">
+                @if (string.IsNullOrEmpty(Model.ProfilePhotoPath))
+                {
+                    <span class="avatar-circle big">@Model.Initials</span>
+                }
+                else
+                {
+                    <img class="avatar-circle big" src="@Url.Content(Model.ProfilePhotoPath)" alt="Profile photo" />
+                }
+                <div>
+                    <b>Profile photo</b>
+                    <div class="hint">JPG or PNG, 2MB maximum.</div>
+                    @using (Html.BeginForm("UpdatePhoto", "Account", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="file" name="photo" accept=".jpg,.jpeg,.png" />
+                        <button type="submit" class="btn btn-outline btn-small">Upload photo</button>
+                    }
+                </div>
+            </div>
+            <hr class="divider" />
+
+            @using (Html.BeginForm("UpdateProfile", "Account", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="two-col">
+                    <div class="field">
+                        <label for="Profile_FirstName">First name</label>
+                        @Html.TextBoxFor(m => m.Profile.FirstName)
+                        @Html.ValidationMessageFor(m => m.Profile.FirstName)
+                    </div>
+                    <div class="field">
+                        <label for="Profile_LastName">Last name</label>
+                        @Html.TextBoxFor(m => m.Profile.LastName)
+                        @Html.ValidationMessageFor(m => m.Profile.LastName)
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Email</label>
+                    <input type="text" value="@Model.SchoolEmail" disabled="disabled" />
+                    <div class="hint">Your email cannot be changed.</div>
+                </div>
+                <div style="text-align:right;">
+                    <button type="submit" class="btn btn-navy">Update profile</button>
+                </div>
+            }
+        </div>
+
+        <div class="form-card">
+            <b>Password &amp; security</b>
+            <div class="hint" style="margin-bottom:0;">Change your password below.</div>
+            <hr class="divider" />
+
+            @using (Html.BeginForm("ChangePassword", "Account", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="two-col">
+                    <div class="field">
+                        <label for="Password_NewPassword">New password</label>
+                        <div class="password-field">
+                            @Html.PasswordFor(m => m.Password.NewPassword, new { placeholder = "At least 8 characters" })
+                            <partial name="_PasswordToggle" model='"Password_NewPassword"' />
+                        </div>
+                        @Html.ValidationMessageFor(m => m.Password.NewPassword)
+                    </div>
+                    <div class="field">
+                        <label for="Password_ConfirmNewPassword">Confirm new password</label>
+                        <div class="password-field">
+                            @Html.PasswordFor(m => m.Password.ConfirmNewPassword)
+                            <partial name="_PasswordToggle" model='"Password_ConfirmNewPassword"' />
+                        </div>
+                        @Html.ValidationMessageFor(m => m.Password.ConfirmNewPassword)
+                    </div>
+                </div>
+                <div style="text-align:right;">
+                    <button type="submit" class="btn btn-outline">Change password</button>
+                </div>
+            }
+        </div>
+    </div>
+</section>

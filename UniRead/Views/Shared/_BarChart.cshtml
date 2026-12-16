@@ -1,0 +1,19 @@
+@model UniRead.Models.BarChartModel
+
+@if (Model.Items.Count == 0)
+{
+    <p class="hint">@Model.EmptyMessage</p>
+}
+else
+{
+    <div class="bar-chart">
+        @foreach (var item in Model.Items)
+        {
+            <div class="bar-col" title="@item.Tooltip">
+                <span class="bar-value">@(item.Value.ToString("0.0"))d</span>
+                <div class="bar-track"><div class="bar" style="@item.HeightStyle"></div></div>
+                <span class="bar-label">@item.Label</span>
+            </div>
+        }
+    </div>
+}
